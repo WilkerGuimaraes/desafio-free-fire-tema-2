@@ -1,567 +1,369 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-// Estrutura do Item
-struct Item {
+// Estrutura do Componente para a torre de resgate
+struct Componente {
     char nome[30];
     char tipo[20];
-    int quantidade;
+    int prioridade;
 };
 
-// Estrutura do Nó para lista encadeada
-struct No {
-    struct Item dados;
-    struct No* proximo;
-};
+// Variáveis globais para medição de desempenho
+int comparacoes_ordenacao = 0;
+int trocas_ordenacao = 0;
 
-// Variáveis globais para contagem de comparações
-int comparacoes_sequencial = 0;
-int comparacoes_binaria = 0;
-
-// Protótipos das funções para VETOR
-void inserirItemVetor(struct Item mochila[], int *totalItens);
-void removerItemVetor(struct Item mochila[], int *totalItens);
-void listarItensVetor(struct Item mochila[], int totalItens);
-void buscarSequencialVetor(struct Item mochila[], int totalItens);
-void ordenarVetor(struct Item mochila[], int totalItens);
-void buscarBinariaVetor(struct Item mochila[], int totalItens);
-
-// Protótipos das funções para LISTA ENCADEADA
-void inserirItemLista(struct No** cabeca);
-void removerItemLista(struct No** cabeca);
-void listarItensLista(struct No* cabeca);
-void buscarSequencialLista(struct No* cabeca);
-int contarItensLista(struct No* cabeca);
-void liberarLista(struct No** cabeca);
-
-// Funções auxiliares
-void exibirMenuPrincipal();
-void exibirMenuEstrutura();
+// Protótipos das funções
+void cadastrarComponentes(struct Componente componentes[], int *total);
+void mostrarComponentes(struct Componente componentes[], int total);
+void bubbleSortNome(struct Componente componentes[], int total);
+void insertionSortTipo(struct Componente componentes[], int total);
+void selectionSortPrioridade(struct Componente componentes[], int total);
+int buscaBinariaPorNome(struct Componente componentes[], int total, char nomeBusca[]);
+void medirDesempenho(void (*algoritmo)(struct Componente[], int), struct Componente componentes[], int total, char* nomeAlgoritmo);
 void limparBuffer();
-void resetarContadores();
+void exibirMenu();
 
 int main() {
-    int opcaoPrincipal, opcaoEstrutura;
+    struct Componente componentes[20];
+    int totalComponentes = 0;
+    int opcao;
+    char nomeBusca[30];
+    int componenteEncontrado;
     
-    // Estruturas para vetor
-    struct Item mochilaVetor[10];
-    int totalItensVetor = 0;
+    // Componente-chave necessário para ativar a torre
+    char componenteChave[30] = "chip central";
     
-    // Estrutura para lista encadeada
-    struct No* listaCabeca = NULL;
+    printf("=== SISTEMA DE MONTAGEM DA TORRE DE RESGATE ===\n");
+    printf("⏰ ULTIMA SAFE ZONE - FASE DECISIVA!\n\n");
     
-    printf("=== SISTEMA DE MOCHILA - COMPARACAO DE ESTRUTURAS ===\n\n");
+    // Cadastro inicial dos componentes
+    cadastrarComponentes(componentes, &totalComponentes);
     
     do {
-        exibirMenuPrincipal();
-        printf("\nEscolha uma opcao: ");
-        scanf("%d", &opcaoPrincipal);
+        exibirMenu();
+        printf("\nEscolha uma estrategia de organizacao: ");
+        scanf("%d", &opcao);
         limparBuffer();
         
-        switch(opcaoPrincipal) {
+        switch(opcao) {
             case 1:
-                printf("\n=== TRABALHANDO COM VETOR (LISTA SEQUENCIAL) ===\n");
-                do {
-                    exibirMenuEstrutura();
-                    printf("\nEscolha uma operacao para VETOR: ");
-                    scanf("%d", &opcaoEstrutura);
-                    limparBuffer();
-                    
-                    resetarContadores();
-                    
-                    switch(opcaoEstrutura) {
-                        case 1:
-                            inserirItemVetor(mochilaVetor, &totalItensVetor);
-                            break;
-                        case 2:
-                            removerItemVetor(mochilaVetor, &totalItensVetor);
-                            break;
-                        case 3:
-                            listarItensVetor(mochilaVetor, totalItensVetor);
-                            break;
-                        case 4:
-                            buscarSequencialVetor(mochilaVetor, totalItensVetor);
-                            printf("Comparacoes realizadas: %d\n", comparacoes_sequencial);
-                            break;
-                        case 5:
-                            if (totalItensVetor > 0) {
-                                ordenarVetor(mochilaVetor, totalItensVetor);
-                                printf("Vetor ordenado com sucesso!\n");
-                                listarItensVetor(mochilaVetor, totalItensVetor);
-                            } else {
-                                printf("Vetor vazio! Nada para ordenar.\n");
-                            }
-                            break;
-                        case 6:
-                            if (totalItensVetor > 0) {
-                                buscarBinariaVetor(mochilaVetor, totalItensVetor);
-                                printf("Comparacoes realizadas: %d\n", comparacoes_binaria);
-                            } else {
-                                printf("Vetor vazio! Nada para buscar.\n");
-                            }
-                            break;
-                        case 7:
-                            printf("Retornando ao menu principal...\n");
-                            break;
-                        default:
-                            printf("Opcao invalida!\n");
-                    }
-                    
-                    if (opcaoEstrutura != 7) {
-                        printf("\nPressione Enter para continuar...");
-                        getchar();
-                    }
-                    
-                } while(opcaoEstrutura != 7);
+                printf("\n🎯 ESTRATEGIA 1: ORDENAR POR NOME (BUBBLE SORT)\n");
+                printf("   Ideal quando precisa encontrar componentes rapidamente por nome\n");
+                medirDesempenho(bubbleSortNome, componentes, totalComponentes, "Bubble Sort por Nome");
                 break;
                 
             case 2:
-                printf("\n=== TRABALHANDO COM LISTA ENCADEADA ===\n");
-                do {
-                    exibirMenuEstrutura();
-                    printf("\nEscolha uma operacao para LISTA ENCADEADA: ");
-                    scanf("%d", &opcaoEstrutura);
-                    limparBuffer();
-                    
-                    resetarContadores();
-                    
-                    switch(opcaoEstrutura) {
-                        case 1:
-                            inserirItemLista(&listaCabeca);
-                            break;
-                        case 2:
-                            removerItemLista(&listaCabeca);
-                            break;
-                        case 3:
-                            listarItensLista(listaCabeca);
-                            break;
-                        case 4:
-                            buscarSequencialLista(listaCabeca);
-                            printf("Comparacoes realizadas: %d\n", comparacoes_sequencial);
-                            break;
-                        case 5:
-                            printf("Listas encadeadas nao suportam ordenacao eficiente sem realocacao.\n");
-                            break;
-                        case 6:
-                            printf("Busca binaria nao disponivel para listas encadeadas.\n");
-                            break;
-                        case 7:
-                            printf("Retornando ao menu principal...\n");
-                            break;
-                        default:
-                            printf("Opcao invalida!\n");
-                    }
-                    
-                    if (opcaoEstrutura != 7) {
-                        printf("\nPressione Enter para continuar...");
-                        getchar();
-                    }
-                    
-                } while(opcaoEstrutura != 7);
+                printf("\n🎯 ESTRATEGIA 2: ORDENAR POR TIPO (INSERTION SORT)\n");
+                printf("   Ideal para montagem sequencial por categoria\n");
+                medirDesempenho(insertionSortTipo, componentes, totalComponentes, "Insertion Sort por Tipo");
                 break;
                 
             case 3:
-                printf("\n=== COMPARACAO DE DESEMPENHO ===\n");
-                printf("Itens no vetor: %d\n", totalItensVetor);
-                printf("Itens na lista: %d\n", contarItensLista(listaCabeca));
-                printf("\nCARACTERISTICAS:\n");
-                printf("VETOR - Acesso direto, busca binaria possivel apos ordenacao\n");
-                printf("LISTA - Insercao/remocao eficiente, apenas busca sequencial\n");
+                printf("\n🎯 ESTRATEGIA 3: ORDENAR POR PRIORIDADE (SELECTION SORT)\n");
+                printf("   Ideal para situacoes criticas - montar o essencial primeiro\n");
+                medirDesempenho(selectionSortPrioridade, componentes, totalComponentes, "Selection Sort por Prioridade");
                 break;
                 
             case 4:
-                printf("\nSaindo do sistema...\n");
-                liberarLista(&listaCabeca);
+                if (totalComponentes == 0) {
+                    printf("\n❌ Nenhum componente cadastrado!\n");
+                    break;
+                }
+                
+                printf("\n🔍 BUSCA DO COMPONENTE-CHAVE: %s\n", componenteChave);
+                printf("Este componente e essencial para ativar a torre!\n");
+                
+                // Primeiro ordena por nome para permitir busca binária
+                bubbleSortNome(componentes, totalComponentes);
+                componenteEncontrado = buscaBinariaPorNome(componentes, totalComponentes, componenteChave);
+                
+                if (componenteEncontrado != -1) {
+                    printf("\n🎉 COMPONENTE-CHAVE ENCONTRADO!\n");
+                    printf(">>> TORRE DE RESGATE ATIVADA! <<<\n");
+                    printf("Componente: %s | Tipo: %s | Prioridade: %d\n", 
+                           componentes[componenteEncontrado].nome,
+                           componentes[componenteEncontrado].tipo,
+                           componentes[componenteEncontrado].prioridade);
+                } else {
+                    printf("\n❌ COMPONENTE-CHAVE NAO ENCONTRADO!\n");
+                    printf(">>> TORRE INOPERANTE - BUSQUE O COMPONENTE! <<<\n");
+                }
+                break;
+                
+            case 5:
+                printf("\n📊 RELATORIO DE COMPONENTES DISPONIVEIS\n");
+                mostrarComponentes(componentes, totalComponentes);
+                break;
+                
+            case 6:
+                printf("\n🚀 INICIANDO SEQUENCIA DE MONTAGEM DA TORRE...\n");
+                if (totalComponentes > 0) {
+                    // Ordena por prioridade para montagem otimizada
+                    selectionSortPrioridade(componentes, totalComponentes);
+                    printf("Ordem de montagem (por prioridade):\n");
+                    mostrarComponentes(componentes, totalComponentes);
+                    
+                    // Verifica se o componente-chave está presente
+                    int chaveEncontrado = 0;
+                    for (int i = 0; i < totalComponentes; i++) {
+                        if (strcmp(componentes[i].nome, componenteChave) == 0) {
+                            chaveEncontrado = 1;
+                            break;
+                        }
+                    }
+                    
+                    if (chaveEncontrado) {
+                        printf("\n✅ TODOS OS COMPONENTES NECESSARIOS ESTAO PRESENTES!\n");
+                        printf(">>> FUGA GARANTIDA! <<<\n");
+                    } else {
+                        printf("\n⚠️  ATENCAO: Componente-chave '%s' nao encontrado!\n", componenteChave);
+                        printf(">>> RISCO DE FALHA NA FUGA! <<<\n");
+                    }
+                }
+                break;
+                
+            case 7:
+                printf("\nSaindo do sistema de montagem...\n");
+                printf("Boa sorte na fuga!\n");
                 break;
                 
             default:
-                printf("\nOpcao invalida! Tente novamente.\n");
+                printf("\n❌ Opcao invalida! Tente novamente.\n");
         }
         
-        if (opcaoPrincipal != 4) {
+        if (opcao != 7) {
             printf("\nPressione Enter para continuar...");
             getchar();
         }
         
-    } while(opcaoPrincipal != 4);
+    } while(opcao != 7);
     
     return 0;
 }
 
-// ============================================================================
-// FUNÇÕES PARA VETOR (LISTA SEQUENCIAL)
-// ============================================================================
-
 /**
- * Insere um novo item no vetor
+ * Função para cadastrar os componentes da torre
  */
-void inserirItemVetor(struct Item mochila[], int *totalItens) {
-    if (*totalItens >= 10) {
-        printf("❌ Mochila cheia! Capacidade maxima de 10 itens atingida.\n");
-        return;
+void cadastrarComponentes(struct Componente componentes[], int *total) {
+    int quantidade;
+    
+    printf("Quantos componentes voce coletou para a torre? (max 20): ");
+    scanf("%d", &quantidade);
+    limparBuffer();
+    
+    if (quantidade <= 0 || quantidade > 20) {
+        printf("Quantidade invalida! Usando valor padrao de 5 componentes.\n");
+        quantidade = 5;
     }
     
-    printf("\n--- ADICIONAR ITEM NO VETOR ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", mochila[*totalItens].nome);
-    limparBuffer();
+    printf("\n--- CADASTRO DE %d COMPONENTES ---\n", quantidade);
     
-    printf("Digite o tipo do item: ");
-    scanf("%19s", mochila[*totalItens].tipo);
-    limparBuffer();
-    
-    printf("Digite a quantidade: ");
-    scanf("%d", &mochila[*totalItens].quantidade);
-    limparBuffer();
-    
-    if (mochila[*totalItens].quantidade <= 0) {
-        printf("❌ Quantidade invalida!\n");
-        return;
+    for (int i = 0; i < quantidade; i++) {
+        printf("\nComponente %d:\n", i + 1);
+        
+        printf("Nome: ");
+        fgets(componentes[i].nome, 30, stdin);
+        componentes[i].nome[strcspn(componentes[i].nome, "\n")] = 0; // Remove \n
+        
+        printf("Tipo (controle/suporte/propulsao/energia): ");
+        fgets(componentes[i].tipo, 20, stdin);
+        componentes[i].tipo[strcspn(componentes[i].tipo, "\n")] = 0;
+        
+        printf("Prioridade (1-10, onde 10 é mais critico): ");
+        scanf("%d", &componentes[i].prioridade);
+        limparBuffer();
+        
+        // Validação da prioridade
+        if (componentes[i].prioridade < 1) componentes[i].prioridade = 1;
+        if (componentes[i].prioridade > 10) componentes[i].prioridade = 10;
     }
     
-    (*totalItens)++;
-    printf("✅ Item adicionado ao vetor!\n");
-    listarItensVetor(mochila, *totalItens);
+    *total = quantidade;
+    printf("\n✅ %d componentes cadastrados com sucesso!\n", quantidade);
 }
 
 /**
- * Remove um item do vetor por nome
+ * Função para exibir todos os componentes
  */
-void removerItemVetor(struct Item mochila[], int *totalItens) {
-    if (*totalItens == 0) {
-        printf("❌ Vetor vazio! Nenhum item para remover.\n");
+void mostrarComponentes(struct Componente componentes[], int total) {
+    if (total == 0) {
+        printf("Nenhum componente disponivel.\n");
         return;
     }
     
-    char nomeBusca[30];
-    printf("\n--- REMOVER ITEM DO VETOR ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", nomeBusca);
-    limparBuffer();
+    printf("\n--- COMPONENTES DA TORRE (%d) ---\n", total);
+    printf("==================================================\n");
+    printf("#   Nome                     Tipo           Prior.\n");
+    printf("--------------------------------------------------\n");
     
-    for (int i = 0; i < *totalItens; i++) {
-        comparacoes_sequencial++;
-        if (strcmp(mochila[i].nome, nomeBusca) == 0) {
-            // Desloca os elementos
-            for (int j = i; j < *totalItens - 1; j++) {
-                mochila[j] = mochila[j + 1];
-            }
-            (*totalItens)--;
-            printf("✅ Item removido do vetor!\n");
-            listarItensVetor(mochila, *totalItens);
-            return;
-        }
+    for (int i = 0; i < total; i++) {
+        printf("%-3d %-25s %-14s %-2d\n", 
+               i + 1, 
+               componentes[i].nome, 
+               componentes[i].tipo, 
+               componentes[i].prioridade);
     }
-    
-    printf("❌ Item nao encontrado no vetor!\n");
+    printf("==================================================\n");
 }
 
 /**
- * Lista todos os itens do vetor
+ * Bubble Sort para ordenar por nome
  */
-void listarItensVetor(struct Item mochila[], int totalItens) {
-    printf("\n--- ITENS NO VETOR (%d/10) ---\n", totalItens);
+void bubbleSortNome(struct Componente componentes[], int total) {
+    comparacoes_ordenacao = 0;
+    trocas_ordenacao = 0;
     
-    if (totalItens == 0) {
-        printf("Vetor vazio.\n");
-        return;
-    }
-    
-    printf("==========================================\n");
-    for (int i = 0; i < totalItens; i++) {
-        printf("%d. %s | %s | %d unidades\n", 
-               i + 1, mochila[i].nome, mochila[i].tipo, mochila[i].quantidade);
-    }
-}
-
-/**
- * Busca sequencial no vetor
- */
-void buscarSequencialVetor(struct Item mochila[], int totalItens) {
-    if (totalItens == 0) {
-        printf("❌ Vetor vazio! Nada para buscar.\n");
-        return;
-    }
-    
-    char nomeBusca[30];
-    printf("\n--- BUSCA SEQUENCIAL NO VETOR ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", nomeBusca);
-    limparBuffer();
-    
-    for (int i = 0; i < totalItens; i++) {
-        comparacoes_sequencial++;
-        if (strcmp(mochila[i].nome, nomeBusca) == 0) {
-            printf("✅ Item encontrado na posicao %d:\n", i + 1);
-            printf("   Nome: %s\n", mochila[i].nome);
-            printf("   Tipo: %s\n", mochila[i].tipo);
-            printf("   Quantidade: %d\n", mochila[i].quantidade);
-            return;
-        }
-    }
-    
-    printf("❌ Item nao encontrado!\n");
-}
-
-/**
- * Ordena o vetor usando Bubble Sort
- */
-void ordenarVetor(struct Item mochila[], int totalItens) {
-    for (int i = 0; i < totalItens - 1; i++) {
-        for (int j = 0; j < totalItens - i - 1; j++) {
-            if (strcmp(mochila[j].nome, mochila[j + 1].nome) > 0) {
-                // Troca os elementos
-                struct Item temp = mochila[j];
-                mochila[j] = mochila[j + 1];
-                mochila[j + 1] = temp;
+    for (int i = 0; i < total - 1; i++) {
+        for (int j = 0; j < total - i - 1; j++) {
+            comparacoes_ordenacao++;
+            if (strcmp(componentes[j].nome, componentes[j + 1].nome) > 0) {
+                // Troca os componentes
+                struct Componente temp = componentes[j];
+                componentes[j] = componentes[j + 1];
+                componentes[j + 1] = temp;
+                trocas_ordenacao++;
             }
         }
     }
 }
 
 /**
- * Busca binária no vetor (requer vetor ordenado)
+ * Insertion Sort para ordenar por tipo
  */
-void buscarBinariaVetor(struct Item mochila[], int totalItens) {
-    char nomeBusca[30];
-    printf("\n--- BUSCA BINARIA NO VETOR ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", nomeBusca);
-    limparBuffer();
+void insertionSortTipo(struct Componente componentes[], int total) {
+    comparacoes_ordenacao = 0;
+    trocas_ordenacao = 0;
     
+    for (int i = 1; i < total; i++) {
+        struct Componente chave = componentes[i];
+        int j = i - 1;
+        
+        while (j >= 0) {
+            comparacoes_ordenacao++;
+            if (strcmp(componentes[j].tipo, chave.tipo) > 0) {
+                componentes[j + 1] = componentes[j];
+                trocas_ordenacao++;
+                j--;
+            } else {
+                break;
+            }
+        }
+        componentes[j + 1] = chave;
+        if (j + 1 != i) trocas_ordenacao++;
+    }
+}
+
+/**
+ * Selection Sort para ordenar por prioridade (decrescente)
+ */
+void selectionSortPrioridade(struct Componente componentes[], int total) {
+    comparacoes_ordenacao = 0;
+    trocas_ordenacao = 0;
+    
+    for (int i = 0; i < total - 1; i++) {
+        int max_idx = i;
+        
+        for (int j = i + 1; j < total; j++) {
+            comparacoes_ordenacao++;
+            if (componentes[j].prioridade > componentes[max_idx].prioridade) {
+                max_idx = j;
+            }
+        }
+        
+        if (max_idx != i) {
+            // Troca os componentes
+            struct Componente temp = componentes[i];
+            componentes[i] = componentes[max_idx];
+            componentes[max_idx] = temp;
+            trocas_ordenacao++;
+        }
+    }
+}
+
+/**
+ * Busca binária por nome (requer vetor ordenado por nome)
+ */
+int buscaBinariaPorNome(struct Componente componentes[], int total, char nomeBusca[]) {
+    int comparacoes_busca = 0;
     int inicio = 0;
-    int fim = totalItens - 1;
+    int fim = total - 1;
     
     while (inicio <= fim) {
-        comparacoes_binaria++;
+        comparacoes_busca++;
         int meio = (inicio + fim) / 2;
-        int comparacao = strcmp(mochila[meio].nome, nomeBusca);
+        int resultado = strcmp(componentes[meio].nome, nomeBusca);
         
-        if (comparacao == 0) {
-            printf("✅ Item encontrado na posicao %d:\n", meio + 1);
-            printf("   Nome: %s\n", mochila[meio].nome);
-            printf("   Tipo: %s\n", mochila[meio].tipo);
-            printf("   Quantidade: %d\n", mochila[meio].quantidade);
-            return;
-        } else if (comparacao < 0) {
+        if (resultado == 0) {
+            printf("🔍 Busca binária realizada: %d comparações\n", comparacoes_busca);
+            return meio; // Componente encontrado
+        } else if (resultado < 0) {
             inicio = meio + 1;
         } else {
             fim = meio - 1;
         }
     }
     
-    printf("❌ Item nao encontrado!\n");
+    printf("🔍 Busca binária realizada: %d comparações\n", comparacoes_busca);
+    return -1; // Componente não encontrado
 }
 
-// ============================================================================
-// FUNÇÕES PARA LISTA ENCADEADA
-// ============================================================================
-
 /**
- * Insere um novo item no início da lista encadeada
+ * Função para medir o desempenho dos algoritmos de ordenação
  */
-void inserirItemLista(struct No** cabeca) {
-    struct No* novoNo = (struct No*)malloc(sizeof(struct No));
-    
-    if (novoNo == NULL) {
-        printf("❌ Erro de alocacao de memoria!\n");
+void medirDesempenho(void (*algoritmo)(struct Componente[], int), struct Componente componentes[], int total, char* nomeAlgoritmo) {
+    if (total == 0) {
+        printf("❌ Nenhum componente para ordenar!\n");
         return;
     }
     
-    printf("\n--- ADICIONAR ITEM NA LISTA ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", novoNo->dados.nome);
-    limparBuffer();
+    // Cria uma cópia do array para não modificar o original
+    struct Componente copia[20];
+    memcpy(copia, componentes, total * sizeof(struct Componente));
     
-    printf("Digite o tipo do item: ");
-    scanf("%19s", novoNo->dados.tipo);
-    limparBuffer();
+    printf("\n⏱️  Executando %s...\n", nomeAlgoritmo);
     
-    printf("Digite a quantidade: ");
-    scanf("%d", &novoNo->dados.quantidade);
-    limparBuffer();
+    // Mede o tempo de execução
+    clock_t inicio = clock();
+    algoritmo(copia, total);
+    clock_t fim = clock();
     
-    if (novoNo->dados.quantidade <= 0) {
-        printf("❌ Quantidade invalida!\n");
-        free(novoNo);
-        return;
-    }
+    double tempo_execucao = ((double)(fim - inicio)) / CLOCKS_PER_SEC * 1000.0;
     
-    // Insere no início da lista
-    novoNo->proximo = *cabeca;
-    *cabeca = novoNo;
+    // Exibe resultados
+    printf("✅ Ordenacao concluida!\n");
+    printf("📊 Metricas de desempenho:\n");
+    printf("   - Comparacoes: %d\n", comparacoes_ordenacao);
+    printf("   - Trocas: %d\n", trocas_ordenacao);
+    printf("   - Tempo: %.3f ms\n", tempo_execucao);
     
-    printf("✅ Item adicionado a lista!\n");
-    listarItensLista(*cabeca);
+    // Exibe os componentes ordenados
+    printf("\n📋 Componentes ordenados:\n");
+    mostrarComponentes(copia, total);
 }
 
 /**
- * Remove um item da lista encadeada por nome
+ * Função para limpar o buffer de entrada
  */
-void removerItemLista(struct No** cabeca) {
-    if (*cabeca == NULL) {
-        printf("❌ Lista vazia! Nenhum item para remover.\n");
-        return;
-    }
-    
-    char nomeBusca[30];
-    printf("\n--- REMOVER ITEM DA LISTA ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", nomeBusca);
-    limparBuffer();
-    
-    struct No* atual = *cabeca;
-    struct No* anterior = NULL;
-    
-    while (atual != NULL) {
-        comparacoes_sequencial++;
-        if (strcmp(atual->dados.nome, nomeBusca) == 0) {
-            if (anterior == NULL) {
-                // Remove o primeiro nó
-                *cabeca = atual->proximo;
-            } else {
-                // Remove nó do meio/fim
-                anterior->proximo = atual->proximo;
-            }
-            
-            free(atual);
-            printf("✅ Item removido da lista!\n");
-            listarItensLista(*cabeca);
-            return;
-        }
-        
-        anterior = atual;
-        atual = atual->proximo;
-    }
-    
-    printf("❌ Item nao encontrado na lista!\n");
-}
-
-/**
- * Lista todos os itens da lista encadeada
- */
-void listarItensLista(struct No* cabeca) {
-    printf("\n--- ITENS NA LISTA ENCADEADA ---\n");
-    
-    if (cabeca == NULL) {
-        printf("Lista vazia.\n");
-        return;
-    }
-    
-    printf("==========================================\n");
-    struct No* atual = cabeca;
-    int posicao = 1;
-    
-    while (atual != NULL) {
-        printf("%d. %s | %s | %d unidades\n", 
-               posicao, atual->dados.nome, atual->dados.tipo, atual->dados.quantidade);
-        atual = atual->proximo;
-        posicao++;
-    }
-}
-
-/**
- * Busca sequencial na lista encadeada
- */
-void buscarSequencialLista(struct No* cabeca) {
-    if (cabeca == NULL) {
-        printf("❌ Lista vazia! Nada para buscar.\n");
-        return;
-    }
-    
-    char nomeBusca[30];
-    printf("\n--- BUSCA SEQUENCIAL NA LISTA ---\n");
-    printf("Digite o nome do item: ");
-    scanf("%29s", nomeBusca);
-    limparBuffer();
-    
-    struct No* atual = cabeca;
-    int posicao = 1;
-    
-    while (atual != NULL) {
-        comparacoes_sequencial++;
-        if (strcmp(atual->dados.nome, nomeBusca) == 0) {
-            printf("✅ Item encontrado na posicao %d:\n", posicao);
-            printf("   Nome: %s\n", atual->dados.nome);
-            printf("   Tipo: %s\n", atual->dados.tipo);
-            printf("   Quantidade: %d\n", atual->dados.quantidade);
-            return;
-        }
-        
-        atual = atual->proximo;
-        posicao++;
-    }
-    
-    printf("❌ Item nao encontrado!\n");
-}
-
-/**
- * Conta os itens na lista encadeada
- */
-int contarItensLista(struct No* cabeca) {
-    int count = 0;
-    struct No* atual = cabeca;
-    
-    while (atual != NULL) {
-        count++;
-        atual = atual->proximo;
-    }
-    
-    return count;
-}
-
-/**
- * Libera a memória da lista encadeada
- */
-void liberarLista(struct No** cabeca) {
-    struct No* atual = *cabeca;
-    struct No* proximo;
-    
-    while (atual != NULL) {
-        proximo = atual->proximo;
-        free(atual);
-        atual = proximo;
-    }
-    
-    *cabeca = NULL;
-}
-
-// ============================================================================
-// FUNÇÕES AUXILIARES
-// ============================================================================
-
-void exibirMenuPrincipal() {
-    printf("\n==========================================\n");
-    printf("        MENU PRINCIPAL - ESTRUTURAS\n");
-    printf("==========================================\n");
-    printf("1. Trabalhar com VETOR\n");
-    printf("2. Trabalhar com LISTA ENCADEADA\n");
-    printf("3. Comparar desempenho\n");
-    printf("4. Sair\n");
-    printf("==========================================\n");
-}
-
-void exibirMenuEstrutura() {
-    printf("\n------------------------------------------\n");
-    printf("              OPERACOES\n");
-    printf("------------------------------------------\n");
-    printf("1. Inserir item\n");
-    printf("2. Remover item\n");
-    printf("3. Listar itens\n");
-    printf("4. Busca sequencial\n");
-    printf("5. Ordenar (apenas vetor)\n");
-    printf("6. Busca binaria (apenas vetor ordenado)\n");
-    printf("7. Voltar ao menu principal\n");
-    printf("------------------------------------------\n");
-}
-
 void limparBuffer() {
     int c;
     while ((c = getchar()) != '\n' && c != EOF);
 }
 
-void resetarContadores() {
-    comparacoes_sequencial = 0;
-    comparacoes_binaria = 0;
+/**
+ * Função para exibir o menu principal
+ */
+void exibirMenu() {
+    printf("\n==================================================\n");
+    printf("          ESTRATEGIAS DE MONTAGEM\n");
+    printf("==================================================\n");
+    printf("1. Ordenar por Nome (Bubble Sort)\n");
+    printf("2. Ordenar por Tipo (Insertion Sort)\n");
+    printf("3. Ordenar por Prioridade (Selection Sort)\n");
+    printf("4. Buscar Componente-Chave (Busca Binária)\n");
+    printf("5. Listar Todos os Componentes\n");
+    printf("6. Iniciar Montagem da Torre\n");
+    printf("7. Sair do Sistema\n");
+    printf("==================================================\n");
 }
